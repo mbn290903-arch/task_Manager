@@ -1,58 +1,222 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TaskManager API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST de gestion de projets et de tâches développée avec Laravel. Elle permet aux utilisateurs de créer un compte, de se connecter et de gérer leurs projets ainsi que les tâches associées.
 
-## About Laravel
+Le projet repose sur une authentification sécurisée avec Laravel Sanctum et une organisation structurée des réponses JSON.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fonctionnalités
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Authentification
+- Inscription des utilisateurs.
+- Connexion avec génération d'un token.
+- Déconnexion.
+- Accès aux informations de l'utilisateur connecté.
+- Protection des routes avec Laravel Sanctum.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Gestion des projets
+- Créer un projet.
+- Consulter la liste de ses projets.
+- Consulter un projet précis.
+- Modifier un projet.
+- Supprimer un projet.
 
-## Learning Laravel
+### Gestion des tâches
+- Créer une tâche dans un projet.
+- Consulter les tâches d'un projet.
+- Consulter une tâche précise.
+- Modifier une tâche.
+- Supprimer une tâche.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Sécurité et qualité du code
+- Protection des routes avec Sanctum.
+- Isolation des données : chaque utilisateur accède uniquement à ses propres projets et tâches.
+- Validation des données avec Laravel Form Requests.
+- Structuration des réponses avec Laravel API Resources.
+- Centralisation des réponses JSON avec une classe `ApiResponse`.
+- Gestion personnalisée des erreurs API.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Technologies utilisées
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP 8.5
+- Laravel 13
+- MySQL
+- Laravel Sanctum
+- Laravel Form Requests
+- Laravel API Resources
+- Git et GitHub
+- Postman pour les tests API
 
-## Agentic Development
+## Installation
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Cloner le dépôt
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/mbn290903-arch/task_Manager.git
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Accéder au projet
 
-## Contributing
+```bash
+cd task_Manager
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Installer les dépendances
 
-## Code of Conduct
+```bash
+composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 4. Configurer l'environnement
 
-## Security Vulnerabilities
+Copier le fichier d'environnement :
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cp .env.example .env
+```
 
-## License
+Générer la clé de l'application :
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan key:generate
+```
+
+Configurer ensuite les informations de connexion à MySQL dans le fichier `.env`.
+
+### 5. Créer les tables
+
+```bash
+php artisan migrate
+```
+
+### 6. Démarrer le serveur
+
+```bash
+php artisan serve
+```
+
+L'API sera accessible par défaut à l'adresse :
+
+`http://127.0.0.1:8000`
+
+## Authentification
+
+L'API utilise Laravel Sanctum.
+
+Après une connexion réussie, l'utilisateur reçoit un token qu'il doit transmettre dans l'en-tête des requêtes protégées :
+
+```http
+Authorization: Bearer VOTRE_TOKEN
+Accept: application/json
+```
+
+## Principales routes API
+
+Toutes les routes commencent par `/api`.
+
+### Authentification
+
+| Méthode | Route | Description | Accès |
+|---|---|---|---|
+| POST | `/register` | Inscription | Public |
+| POST | `/login` | Connexion | Public |
+| POST | `/logout` | Déconnexion | Authentifié |
+| GET | `/user` | Utilisateur connecté | Authentifié |
+
+### Projets
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/projets` | Liste des projets |
+| POST | `/projets` | Créer un projet |
+| GET | `/projets/{id}` | Détails d'un projet |
+| PUT | `/projets/{id}` | Modifier un projet |
+| DELETE | `/projets/{id}` | Supprimer un projet |
+
+### Tâches
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/projets/{id}/taches` | Liste des tâches d'un projet |
+| POST | `/projets/{id}/taches` | Créer une tâche |
+| GET | `/projets/{id}/taches/{tacheId}` | Détails d'une tâche |
+| PUT | `/projets/{id}/taches/{tacheId}` | Modifier une tâche |
+| DELETE | `/projets/{id}/taches/{tacheId}` | Supprimer une tâche |
+
+Les routes des projets et des tâches nécessitent une authentification.
+
+## Données principales
+
+### Projet
+- `nom`
+- `description`
+- `statut`
+- `date_debut`
+- `date_fin`
+
+Les statuts possibles sont :
+- `en_attente`
+- `en_cours`
+- `termine`
+
+### Tâche
+- `titre`
+- `description`
+- `statut`
+- `priorite`
+- `date_echeance`
+
+Les statuts possibles sont :
+- `en_attente`
+- `en_cours`
+- `termine`
+
+Les priorités possibles sont :
+- `basse`
+- `normale`
+- `haute`
+
+## Tests
+
+Les différents endpoints ont été testés avec **Postman**, notamment :
+
+- L'inscription et la connexion.
+- L'authentification avec Bearer Token.
+- Les opérations CRUD sur les projets.
+- Les opérations CRUD sur les tâches.
+- La validation des données.
+- La gestion des erreurs.
+- La protection des données entre utilisateurs.
+
+## Architecture du projet
+
+Les principaux éléments développés :
+
+```text
+app/
+├── Helpers/
+│   └── ApiResponse.php
+├── Http/
+│   ├── Controllers/
+│   │   ├── AuthController.php
+│   │   ├── ProjetController.php
+│   │   └── TacheController.php
+│   ├── Requests/
+│   │   ├── StoreProjetRequest.php
+│   │   ├── UpdateProjetRequest.php
+│   │   ├── StoreTacheRequest.php
+│   │   └── UpdateTacheRequest.php
+│   └── Resources/
+│       ├── ProjetResource.php
+│       └── TacheResource.php
+```
+
+## Auteur
+
+Projet réalisé dans le cadre de l'apprentissage et de la mise en pratique du développement d'API REST avec Laravel.
+
+**Dépôt GitHub :**  
+https://github.com/mbn290903-arch/task_Manager
+
+---
+
+*TaskManager API — Gestion de projets et de tâches avec Laravel.*
