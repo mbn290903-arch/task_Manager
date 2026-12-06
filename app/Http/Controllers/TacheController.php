@@ -1,7 +1,12 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use App\Helpers\ApiResponse;
 use Illuminate\Http\Request;
+use App\Http\Requests\StoreTacheRequest;
+use App\Http\Requests\UpdateTacheRequest;
+use App\Http\Resources\TacheResource;
 
 class TacheController extends Controller
 {
@@ -10,30 +15,30 @@ class TacheController extends Controller
         $user = $request->user();
         $projet = $user->projets()->find($id);
         if (!$projet) {
-            return response()->json('Projet introuvable', 404);
+            return ApiResponse::error('Projet introuvable', 404);
         }
         $taches = $projet->taches;
-        return response()->json([
-            'tache' => $taches
-        ]);
+        $taches = TacheResource::collection($taches);
+        return ApiResponse::success(
+            'Liste des tâches récupérée avec succès',
+            $taches
+        );
     }
 
-    public function store(Request $request, int $id)
+    public function store(StoreTacheRequest $request, int $id)
     {
         $user = $request->user();
         $projet = $user->projets()->find($id);
         if (!$projet) {
-            return response()->json('Projet introuvable', 404);
+            return ApiResponse::error('Projet introuvable', 404);
         }
-        $validated = $request->validate([
-            'titre' => 'required|string',
-            'description' => 'nullable|string',
-            'statut' => 'required|in:en_attente,en_cours,termine',
-            'priorite' => 'required|in:basse,normale,haute',
-            'date_echeance' => 'nullable|date'
-        ]);
+        $validated = $request->validated();
         $nouvelleTache = $projet->taches()->create($validated);
-        return response()->json($nouvelleTache, 201);
+        return ApiResponse::success(
+            'Tâche créée avec succès',
+            new TacheResource($nouvelleTache),
+            201
+        );
     }
 
     public function show(Request $request, int $id, int $tacheId)
@@ -41,39 +46,36 @@ class TacheController extends Controller
         $user = $request->user();
         $projet = $user->projets()->find($id);
         if (!$projet) {
-            return response()->json('Projet introuvable', 404);
+            return ApiResponse::error('Projet introuvable', 404);
         }
         $tache = $projet->taches()->find($tacheId);
         if (!$tache) {
-            return response()->json('Tâche introuvable', 404);
+            return ApiResponse::error('Tâche introuvable', 404);
         }
-        return response()->json($tache, 200);
+        return ApiResponse::success(
+            'Tâche récupérée avec succès',
+            new TacheResource($tache),
+        );
     }
 
-    public function update(Request $request, int $id, int $tacheId)
+    public function update(UpdateTacheRequest $request, int $id, int $tacheId)
     {
         $user = $request->user();
         $projet = $user->projets()->find($id);
         if (!$projet) {
-            return response()->json('Projet introuvable', 404);
+            return ApiResponse::error('Projet introuvable', 404);
         }
         $tache = $projet->taches()->find($tacheId);
         if (!$tache) {
-            return response()->json('Tache introuvable', 404);
+            return ApiResponse::error('Tache introuvable', 404);
         }
-        $validated = $request->validate([
-            'titre' => 'required|string',
-            'description' => 'string|nullable',
-            'statut' => 'required|in:en_attente,en_cours,termine',
-            'priorite' => 'required|in:basse,normale,haute',
-            'date_echeance' => 'nullable|date'
-        ]);
+        $validated = $request->validated();
         $tache->update($validated);
         $tache->refresh();
-        return response()->json([
-            'message' => 'Tâche modifiée avec succés',
-            'tache' => $tache,
-        ], 200);
+        return ApiResponse::success(
+            'Tâche modifiée avec succès',
+            new TacheResource($tache),
+        );
     }
 
     public function destroy(Request $request, int $id, int $tacheId)
@@ -81,13 +83,13 @@ class TacheController extends Controller
         $user = $request->user();
         $projet = $user->projets()->find($id);
         if (!$projet) {
-            return response()->json('Projet introuvable', 404);
+            return ApiResponse::error('Projet introuvable', 404);
         }
         $tache = $projet->taches()->find($tacheId);
         if (!$tache) {
-            return response()->json('Tâche introuvable', 404);
+            return ApiResponse::error('Tâche introuvable', 404);
         }
         $tache->delete();
-        return response()->json('Tâche supprimée avec succés', 200);
+        return ApiResponse::success('Tâche supprimée avec succès');
     }
 }

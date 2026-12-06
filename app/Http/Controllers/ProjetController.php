@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ProjetResource;
+use App\Http\Requests\StoreProjetRequest;
+use App\Http\Requests\UpdateProjetRequest;
 use Illuminate\Http\Request;
-use Illuminate\App\Models\Projet;
-
+use App\Helpers\ApiResponse;
 
 class ProjetController extends Controller
 {
@@ -12,21 +14,23 @@ class ProjetController extends Controller
     {
         $user = $request->user();
         $projets = $user->projets;
-        return response()->json($projets);
+        $projets = ProjetResource::collection($projets);
+        return ApiResponse::success(
+            'Liste des projets récupérée avec succès',
+            $projets
+        );
     }
 
-    public function store(Request $request)
+    public function store(StoreProjetRequest $request)
     {
         $user = $request->user();
-        $validated = $request->validate([
-            "nom" => "string|required",
-            "description" => "string|nullable",
-            "statut" => "required|in:en_attente,en_cours,termine",
-            "date_debut" => "required|date",
-            "date_fin" => "nullable|date",
-        ]);
+        $validated = $request->validated();
         $projet = $user->projets()->create($validated);
-        return response()->json($projet, 201);
+        return ApiResponse::success(
+            'Projet créé avec succès',
+            new ProjetResource($projet),
+            201
+        );
     }
 
     public function show(Request $request, int $id)
@@ -34,40 +38,50 @@ class ProjetController extends Controller
         $user = $request->user();
         $projet = $user->projets()->find($id);
         if (!$projet) {
-            return response()->json('Projet introuvable', 404);
+            return ApiResponse::error(
+                'Projet introuvable',
+                404
+            );
         }
-        return response()->json($projet, 200);
+        $projet = new ProjetResource($projet);
+        return ApiResponse::success(
+            'Projet récupéré avec succès',
+            $projet,
+        );
     }
 
-    public function update(Request $request, int $id)
+    public function update(UpdateProjetRequest $request, int $id)
     {
         $user = $request->user();
         $projet = $user->projets()->find($id);
         if (!$projet) {
-            return response()->json('Projet inexistant', 404);
+            return ApiResponse::error(
+                'Projet introuvable',
+                404
+            );
         }
-        $validated = $request->validate([
-            "nom" => "string|required",
-            "description" => "string|nullable",
-            "statut" => "required|in:en_attente,en_cours,termine",
-            "date_debut" => "required|date",
-            "date_fin" => "nullable|date",
-        ]);
+        $validated = $request->validated();
         $projet->update($validated);
         $projet->refresh();
-        return response()->json([
-            'message' => 'Projet modifié avec succés',
-            'projet' => $projet,
-            ], 200);
+        return ApiResponse::success(
+            'Projet modifié avec succès',
+            new ProjetResource($projet),
+        );
     }
 
-    public function destroy(Request $request, int $id){
+    public function destroy(Request $request, int $id)
+    {
         $user = $request->user();
-        $projet= $user->projets()->find($id);
-        if(!$projet){
-            return response()->json('Aucun projet trouvé',404);
+        $projet = $user->projets()->find($id);
+        if (!$projet) {
+            return ApiResponse::error(
+                'Aucun projet trouvé',
+                404
+            );
         }
         $projet->delete();
-        return response()->json('Projet supprimé avec succés', 200);
+        return ApiResponse::success(
+            'Projet supprimé avec succès',
+        );
     }
 }
